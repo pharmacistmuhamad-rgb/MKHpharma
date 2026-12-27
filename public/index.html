@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MKHpharma | Pharmacy Lecture Portal</title>
+  <link rel="icon" type="image/jpeg" href="/images/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <div class="brand-icon">
+          <img src="/images/logo.jpg" alt="MKHpharma Logo" class="brand-logo-img" />
+        </div>
+        <div>
+          <span class="brand-title">MKHpharma</span>
+          <span class="brand-sub" data-i18n="brandSub">College of Pharmacy</span>
+        </div>
+      </div>
+
+      <nav class="nav-links" id="navLinks">
+        <button class="nav-btn active" data-view="lectures" data-i18n="navLectures">Lectures</button>
+        <button class="nav-btn" data-view="quizzes" data-i18n="navQuizzes">Quizzes</button>
+        <button class="nav-btn" data-view="gpa" data-i18n="navGpa">GPA Calculator</button>
+        <button class="nav-btn hidden" id="navBookmarks" data-view="bookmarks" data-i18n="navSaved">Saved</button>
+        <button class="nav-btn hidden" id="navManage" data-view="manage" data-i18n="navManage">Upload & Manage</button>
+        <button class="nav-btn hidden" id="navUsers" data-view="users" data-i18n="navUsers">Host Panel</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="langToggle" title="Switch Language">
+          <span id="langLabel">کوردی</span>
+        </button>
+        <button class="icon-btn" id="themeToggle" title="Toggle Dark/Light Mode" aria-label="Toggle theme">
+          <svg id="themeIconSun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+
+        <div id="authGuest">
+          <button class="btn btn-primary btn-sm" id="openAuthBtn" data-i18n="signIn">Sign In</button>
+        </div>
+        <div id="authUser" class="user-pill hidden">
+          <div class="user-meta">
+            <span id="userNameDisplay" class="user-name"></span>
+            <span id="userRoleBadge" class="role-badge"></span>
+          </div>
+          <button class="icon-btn danger-hover" id="logoutBtn" title="Logout" aria-label="Logout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- LECTURES / BOOKMARKS VIEW -->
+    <section id="viewLectures">
+      <div class="hero-card">
+        <div class="hero-text">
+          <span class="hero-badge" data-i18n="heroBadge">Pharmacy Academic Portal</span>
+          <h1 data-i18n="heroTitle">All Your Pharmacy Lectures in One Place</h1>
+          <p data-i18n="heroDesc">Browse, preview, and download organized PDF lectures, lab manuals, and exam summaries across all 5 stages.</p>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <span class="stat-num" id="statLectures">0</span>
+            <span class="stat-label" data-i18n="statLectures">PDF Lectures</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="statSubjects">0</span>
+            <span class="stat-label" data-i18n="statSubjects">Subjects</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="statDownloads">0</span>
+            <span class="stat-label" data-i18n="statDownloads">Downloads</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage Tabs -->
+      <div class="stage-tabs" id="stageTabs">
+        <button class="stage-pill active" data-stage="" data-i18n="allStages">All Stages</button>
+        <button class="stage-pill" data-stage="1" data-i18n="stage1">Stage 1</button>
+        <button class="stage-pill" data-stage="2" data-i18n="stage2">Stage 2</button>
+        <button class="stage-pill" data-stage="3" data-i18n="stage3">Stage 3</button>
+        <button class="stage-pill" data-stage="4" data-i18n="stage4">Stage 4</button>
+        <button class="stage-pill" data-stage="5" data-i18n="stage5">Stage 5</button>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Search lecture title, subject, or lecturer..." />
+        </div>
+        <select id="filterSemester">
+          <option value="" data-i18n="allSemesters">All Semesters</option>
+          <option value="1" data-i18n="semester1">Semester 1</option>
+          <option value="2" data-i18n="semester2">Semester 2</option>
+        </select>
+        <select id="filterSubject">
+          <option value="" data-i18n="allSubjects">All Subjects</option>
+        </select>
+        <select id="filterCategory">
+          <option value="" data-i18n="allCategories">All Types</option>
+          <option value="lecture" data-i18n="catLecture">Lecture</option>
+          <option value="lab" data-i18n="catLab">Lab / Practical</option>
+          <option value="summary" data-i18n="catSummary">Summary</option>
+          <option value="exam" data-i18n="catExam">Past Exam</option>
+        </select>
+      </div>
+
+      <!-- Lectures Grid -->
+      <div id="lecturesGrid" class="lectures-grid"></div>
+      <div id="emptyState" class="empty-state hidden">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        <h3 data-i18n="noLecturesTitle">No lectures found</h3>
+        <p data-i18n="noLecturesDesc">Try changing your filters or check back later when your instructors upload new PDFs.</p>
+      </div>
+    </section>
+
+    <!-- QUIZZES VIEW -->
+    <section id="viewQuizzes" class="hidden">
+      <div class="panel-card" style="margin-bottom:20px;">
+        <div class="panel-header" style="margin-bottom:12px;">
+          <h2 data-i18n="quizzesTitle">Practice Quizzes (MCQs)</h2>
+          <p data-i18n="quizzesDesc">Test your knowledge with interactive multiple-choice quizzes and instant explanations.</p>
+        </div>
+        <div class="stage-tabs" id="quizStageTabs" style="margin-bottom:0;">
+          <button class="stage-pill active" data-qstage="" data-i18n="allStages">All Stages</button>
+          <button class="stage-pill" data-qstage="1" data-i18n="stage1">Stage 1</button>
+          <button class="stage-pill" data-qstage="2" data-i18n="stage2">Stage 2</button>
+          <button class="stage-pill" data-qstage="3" data-i18n="stage3">Stage 3</button>
+          <button class="stage-pill" data-qstage="4" data-i18n="stage4">Stage 4</button>
+          <button class="stage-pill" data-qstage="5" data-i18n="stage5">Stage 5</button>
+        </div>
+      </div>
+      <div id="quizzesGrid" class="lectures-grid"></div>
+      <div id="quizEmptyState" class="empty-state hidden">
+        <h3 data-i18n="noQuizzesTitle">No quizzes available yet</h3>
+        <p data-i18n="noQuizzesDesc">Instructors can add practice MCQ quizzes from the Upload & Manage panel.</p>
+      </div>
+    </section>
+
+    <!-- GPA CALCULATOR VIEW -->
+    <section id="viewGpa" class="hidden">
+      <div class="gpa-layout">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 data-i18n="gpaTitle">University GPA & Average Calculator</h2>
+            <p data-i18n="gpaDesc">Add your subjects, credit units, and marks (0–100) to calculate your exact percentage and 4.0 GPA.</p>
+          </div>
+          <div id="gpaRows" class="gpa-rows"></div>
+          <div class="gpa-controls">
+            <button type="button" class="btn btn-secondary btn-sm" id="addGpaRowBtn" data-i18n="btnAddCourse">+ Add Course</button>
+            <button type="button" class="btn btn-danger btn-sm" id="resetGpaBtn" data-i18n="btnReset">Reset</button>
+          </div>
+        </div>
+        <div class="panel-card gpa-summary-card">
+          <h3 data-i18n="gpaResultTitle">Your Result</h3>
+          <div class="gpa-big-box">
+            <span class="gpa-big-num" id="gpaPercent">0.0%</span>
+            <span class="gpa-big-label" data-i18n="gpaAvgLabel">Weighted Average</span>
+          </div>
+          <div class="gpa-metrics">
+            <div class="gpa-metric">
+              <span class="gpa-metric-label" data-i18n="gpa4Scale">4.0 Scale</span>
+              <strong id="gpa4Val">0.00</strong>
+            </div>
+            <div class="gpa-metric">
+              <span class="gpa-metric-label" data-i18n="gpaCredits">Total Credits</span>
+              <strong id="gpaCreditsVal">0</strong>
+            </div>
+            <div class="gpa-metric">
+              <span class="gpa-metric-label" data-i18n="gpaStanding">Standing</span>
+              <strong id="gpaStandingVal">—</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MANAGE & UPLOAD VIEW (HOST / ADMIN) -->
+    <section id="viewManage" class="hidden">
+      <div class="manage-grid">
+        <!-- Upload PDF Card -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 data-i18n="uploadTitle">Upload New Lecture PDF</h2>
+            <p data-i18n="uploadSubtitle">Share a lecture, lab manual, or exam summary with students.</p>
+          </div>
+          <form id="uploadForm" class="form-stack">
+            <div class="form-group">
+              <label data-i18n="lblTitle">Lecture Title *</label>
+              <input type="text" id="upTitle" required placeholder="e.g., Autonomic Nervous System - Cholinergics" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label data-i18n="lblStage">Stage *</label>
+                <select id="upStage" required>
+                  <option value="1" data-i18n="stage1">Stage 1</option>
+                  <option value="2" data-i18n="stage2">Stage 2</option>
+                  <option value="3" data-i18n="stage3">Stage 3</option>
+                  <option value="4" data-i18n="stage4">Stage 4</option>
+                  <option value="5" data-i18n="stage5">Stage 5</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label data-i18n="lblSemester">Semester *</label>
+                <select id="upSemester" required>
+                  <option value="1" data-i18n="semester1">Semester 1</option>
+                  <option value="2" data-i18n="semester2">Semester 2</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label data-i18n="lblSubject">Subject *</label>
+                <select id="upSubject" required></select>
+              </div>
+              <div class="form-group">
+                <label data-i18n="lblCategory">Type *</label>
+                <select id="upCategory" required>
+                  <option value="lecture" data-i18n="catLecture">Lecture</option>
+                  <option value="lab" data-i18n="catLab">Lab / Practical</option>
+                  <option value="summary" data-i18n="catSummary">Summary</option>
+                  <option value="exam" data-i18n="catExam">Past Exam</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblLecturer">Lecturer Name</label>
+              <input type="text" id="upLecturer" placeholder="e.g., Dr. Aram Hassan" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblDesc">Description / Notes</label>
+              <textarea id="upDesc" rows="2" placeholder="Optional notes for students..."></textarea>
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblPdfFile">PDF File (Max 50MB) *</label>
+              <label class="file-drop" id="fileDropZone">
+                <input type="file" id="upFile" accept=".pdf,application/pdf" required hidden />
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span id="fileDropText" data-i18n="choosePdf">Click to select a PDF file</span>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary" id="uploadSubmitBtn" data-i18n="btnUpload">Upload PDF</button>
+          </form>
+        </div>
+
+        <!-- Manage Subjects Card -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 data-i18n="subjectsTitle">Manage Subjects</h2>
+            <p data-i18n="subjectsSubtitle">Add or remove pharmacy subjects across stages.</p>
+          </div>
+          <form id="subjectForm" class="form-stack">
+            <div class="form-row">
+              <div class="form-group">
+                <label data-i18n="lblSubEn">English Name *</label>
+                <input type="text" id="subEn" required placeholder="e.g., Clinical Toxicology" />
+              </div>
+              <div class="form-group">
+                <label data-i18n="lblSubKu">Kurdish Name *</label>
+                <input type="text" id="subKu" required placeholder="ژەهرزانی کلینیکی" />
+              </div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group">
+                <label data-i18n="lblCode">Code</label>
+                <input type="text" id="subCode" placeholder="PH505" />
+              </div>
+              <div class="form-group">
+                <label data-i18n="lblStage">Stage</label>
+                <select id="subStage">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label data-i18n="lblSemester">Semester</label>
+                <select id="subSem">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-secondary" data-i18n="btnAddSubject">Add Subject</button>
+          </form>
+
+          <div class="subject-list-wrap">
+            <h3 data-i18n="existingSubjects">Existing Subjects</h3>
+            <div id="manageSubjectsList" class="subject-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Create Quiz Card -->
+      <div class="panel-card" style="margin-top:20px;">
+        <div class="panel-header">
+          <h2 data-i18n="createQuizTitle">Create Practice Quiz (MCQs)</h2>
+          <p data-i18n="createQuizDesc">Build an interactive multiple-choice quiz for students.</p>
+        </div>
+        <form id="quizCreateForm" class="form-stack">
+          <div class="form-row">
+            <div class="form-group">
+              <label data-i18n="lblQuizTitle">Quiz Title *</label>
+              <input type="text" id="qzTitle" required placeholder="e.g., Pharmacology Lecture 1 Quiz" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblSubject">Subject *</label>
+              <select id="qzSubject" required></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label data-i18n="lblStage">Stage *</label>
+              <select id="qzStage" required>
+                <option value="1" data-i18n="stage1">Stage 1</option>
+                <option value="2" data-i18n="stage2">Stage 2</option>
+                <option value="3" data-i18n="stage3">Stage 3</option>
+                <option value="4" data-i18n="stage4">Stage 4</option>
+                <option value="5" data-i18n="stage5">Stage 5</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblSemester">Semester *</label>
+              <select id="qzSemester" required>
+                <option value="1" data-i18n="semester1">Semester 1</option>
+                <option value="2" data-i18n="semester2">Semester 2</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label data-i18n="lblDesc">Description</label>
+            <input type="text" id="qzDesc" placeholder="Short description of topics covered..." />
+          </div>
+          <div id="quizQuestionsBuilder" class="quiz-builder-list"></div>
+          <div class="gpa-controls">
+            <button type="button" class="btn btn-secondary btn-sm" id="addQuizQuestionBtn" data-i18n="btnAddQuestion">+ Add Question</button>
+            <button type="submit" class="btn btn-primary" data-i18n="btnSaveQuiz">Publish Quiz</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- HOST-ONLY USERS & ROLES VIEW -->
+    <section id="viewUsers" class="hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 data-i18n="hostPanelTitle">Host Panel — User & Role Management</h2>
+          <p data-i18n="hostPanelDesc">Only the Host can promote Members to Admin, demote Admins, or remove accounts.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="thName">Name</th>
+                <th data-i18n="thEmail">Email</th>
+                <th data-i18n="thStage">Stage</th>
+                <th data-i18n="thRole">Role</th>
+                <th data-i18n="thActions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PDF VIEWER MODAL -->
+  <div id="pdfModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="pdfModalBackdrop"></div>
+    <div class="modal-content modal-pdf">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 id="pdfModalTitle">Lecture PDF</h3>
+          <span id="pdfModalMeta" class="modal-meta"></span>
+        </div>
+        <div class="modal-actions">
+          <a id="pdfDownloadLink" href="#" class="btn btn-primary btn-sm" download data-i18n="btnDownload">Download</a>
+          <a id="pdfNewTabLink" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" data-i18n="btnNewTab">Open Tab</a>
+          <button class="icon-btn" id="closePdfModal" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div class="pdf-frame-wrap">
+        <iframe id="pdfIframe" title="PDF Viewer"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="authModalBackdrop"></div>
+    <div class="modal-content modal-auth">
+      <div class="modal-header">
+        <h3 id="authModalTitle" data-i18n="signIn">Sign In</h3>
+        <button class="icon-btn" id="closeAuthModal" aria-label="Close">✕</button>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" data-i18n="signIn">Sign In</button>
+        <button class="auth-tab" id="tabRegister" data-i18n="createAccount">Create Account</button>
+      </div>
+
+      <form id="loginForm" class="form-stack">
+        <div class="form-group">
+          <label data-i18n="lblEmail">Email</label>
+          <input type="email" id="loginEmail" required placeholder="student@pharmacy.edu" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblPassword">Password</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary" data-i18n="signIn">Sign In</button>
+
+        <div class="demo-box">
+          <strong data-i18n="demoAccountsTitle">Quick Demo Accounts:</strong>
+          <div class="demo-buttons">
+            <button type="button" class="demo-btn" data-email="host@pharmacy.edu" data-pass="Host@1234">Host</button>
+            <button type="button" class="demo-btn" data-email="admin@pharmacy.edu" data-pass="Admin@1234">Admin</button>
+            <button type="button" class="demo-btn" data-email="student@pharmacy.edu" data-pass="Student@1234">Member</button>
+          </div>
+        </div>
+      </form>
+
+      <form id="registerForm" class="form-stack hidden">
+        <div class="form-group">
+          <label data-i18n="lblFullName">Full Name</label>
+          <input type="text" id="regName" required placeholder="e.g., Zana Azad" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblEmail">Email</label>
+          <input type="email" id="regEmail" required placeholder="zana@pharmacy.edu" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblStage">Stage</label>
+          <select id="regStage">
+            <option value="1" data-i18n="stage1">Stage 1</option>
+            <option value="2" data-i18n="stage2">Stage 2</option>
+            <option value="3" data-i18n="stage3">Stage 3</option>
+            <option value="4" data-i18n="stage4">Stage 4</option>
+            <option value="5" data-i18n="stage5">Stage 5</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblPassword">Password (min 6 chars)</label>
+          <input type="password" id="regPassword" required minlength="6" placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary" data-i18n="createAccount">Create Member Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT LECTURE MODAL -->
+  <div id="editModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="editModalBackdrop"></div>
+    <div class="modal-content modal-auth">
+      <div class="modal-header">
+        <h3 data-i18n="editLecture">Edit Lecture</h3>
+        <button class="icon-btn" id="closeEditModal" aria-label="Close">✕</button>
+      </div>
+      <form id="editForm" class="form-stack">
+        <input type="hidden" id="editId" />
+        <div class="form-group">
+          <label data-i18n="lblTitle">Lecture Title</label>
+          <input type="text" id="editTitle" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblLecturer">Lecturer Name</label>
+          <input type="text" id="editLecturer" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblCategory">Type</label>
+          <select id="editCategory">
+            <option value="lecture" data-i18n="catLecture">Lecture</option>
+            <option value="lab" data-i18n="catLab">Lab / Practical</option>
+            <option value="summary" data-i18n="catSummary">Summary</option>
+            <option value="exam" data-i18n="catExam">Past Exam</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblDesc">Description</label>
+          <textarea id="editDesc" rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" data-i18n="btnSave">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- QUIZ PLAYER MODAL -->
+  <div id="quizModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="quizModalBackdrop"></div>
+    <div class="modal-content modal-quiz">
+      <div class="modal-header">
+        <div>
+          <h3 id="quizModalTitle">Quiz</h3>
+          <span id="quizModalMeta" class="modal-meta"></span>
+        </div>
+        <button class="icon-btn" id="closeQuizModal" aria-label="Close">✕</button>
+      </div>
+      <div id="quizModalBody" class="quiz-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
