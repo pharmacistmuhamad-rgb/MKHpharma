@@ -25,12 +25,30 @@
       </div>
 
       <nav class="nav-links" id="navLinks">
-        <button class="nav-btn active" data-view="lectures" data-i18n="navLectures">Lectures</button>
-        <button class="nav-btn" data-view="quizzes" data-i18n="navQuizzes">Quizzes</button>
-        <button class="nav-btn" data-view="gpa" data-i18n="navGpa">GPA Calculator</button>
-        <button class="nav-btn hidden" id="navBookmarks" data-view="bookmarks" data-i18n="navSaved">Saved</button>
-        <button class="nav-btn hidden" id="navManage" data-view="manage" data-i18n="navManage">Upload & Manage</button>
-        <button class="nav-btn hidden" id="navUsers" data-view="users" data-i18n="navUsers">Host Panel</button>
+        <button class="nav-btn active" data-view="lectures">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span data-i18n="navLectures">Lectures</span>
+        </button>
+        <button class="nav-btn" data-view="quizzes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span data-i18n="navQuizzes">Quizzes</span>
+        </button>
+        <button class="nav-btn" data-view="gpa">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>
+          <span data-i18n="navGpa">GPA Calculator</span>
+        </button>
+        <button class="nav-btn hidden" id="navBookmarks" data-view="bookmarks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span data-i18n="navSaved">Saved</span>
+        </button>
+        <button class="nav-btn hidden" id="navManage" data-view="manage">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span data-i18n="navManage">Upload & Manage</span>
+        </button>
+        <button class="nav-btn hidden" id="navUsers" data-view="users">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span data-i18n="navUsers">Host Panel</span>
+        </button>
       </nav>
 
       <div class="nav-actions">
@@ -156,6 +174,12 @@
             <h2 data-i18n="gpaTitle">University GPA & Average Calculator</h2>
             <p data-i18n="gpaDesc">Add your subjects, credit units, and marks (0–100) to calculate your exact percentage and 4.0 GPA.</p>
           </div>
+          <div class="gpa-header-row">
+            <span>Course / وانە</span>
+            <span>Credits / یەکە</span>
+            <span>Mark / نمرە</span>
+            <span></span>
+          </div>
           <div id="gpaRows" class="gpa-rows"></div>
           <div class="gpa-controls">
             <button type="button" class="btn btn-secondary btn-sm" id="addGpaRowBtn" data-i18n="btnAddCourse">+ Add Course</button>
@@ -261,15 +285,9 @@
             <p data-i18n="subjectsSubtitle">Add or remove pharmacy subjects across stages.</p>
           </div>
           <form id="subjectForm" class="form-stack">
-            <div class="form-row">
-              <div class="form-group">
-                <label data-i18n="lblSubEn">English Name *</label>
-                <input type="text" id="subEn" required placeholder="e.g., Clinical Toxicology" />
-              </div>
-              <div class="form-group">
-                <label data-i18n="lblSubKu">Kurdish Name *</label>
-                <input type="text" id="subKu" required placeholder="ژەهرزانی کلینیکی" />
-              </div>
+            <div class="form-group">
+              <label data-i18n="lblSubName">Subject Name *</label>
+              <input type="text" id="subEn" required placeholder="e.g., Clinical Toxicology" />
             </div>
             <div class="form-row-3">
               <div class="form-group">
@@ -378,6 +396,17 @@
     </section>
   </main>
 
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="/images/logo.jpg" alt="MKHpharma" />
+        <span>MKHpharma</span>
+      </div>
+      <span data-i18n="brandSub">College of Pharmacy</span>
+      <span class="footer-credit">Powered by ByMKH</span>
+    </div>
+  </footer>
+
   <!-- PDF VIEWER MODAL -->
   <div id="pdfModal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-backdrop" id="pdfModalBackdrop"></div>
@@ -422,15 +451,6 @@
           <input type="password" id="loginPassword" required placeholder="••••••••" />
         </div>
         <button type="submit" class="btn btn-primary" data-i18n="signIn">Sign In</button>
-
-        <div class="demo-box">
-          <strong data-i18n="demoAccountsTitle">Quick Demo Accounts:</strong>
-          <div class="demo-buttons">
-            <button type="button" class="demo-btn" data-email="host@pharmacy.edu" data-pass="Host@1234">Host</button>
-            <button type="button" class="demo-btn" data-email="admin@pharmacy.edu" data-pass="Admin@1234">Admin</button>
-            <button type="button" class="demo-btn" data-email="student@pharmacy.edu" data-pass="Student@1234">Member</button>
-          </div>
-        </div>
       </form>
 
       <form id="registerForm" class="form-stack hidden">

@@ -93,8 +93,12 @@
     if (isLoggedIn) {
       $('userNameDisplay').textContent = state.user.name;
       const badge = $('userRoleBadge');
-      badge.textContent = state.user.role;
-      badge.className = `role-badge role-${state.user.role}`;
+      if (isHost) {
+        badge.textContent = state.user.role;
+        badge.className = `role-badge role-${state.user.role}`;
+      } else {
+        badge.className = 'role-badge hidden';
+      }
     } else if (state.view !== 'lectures') {
       switchView('lectures');
     }
@@ -243,10 +247,14 @@
         <h3 class="card-title">${escapeHtml(lec.title)}</h3>
         ${lec.description ? `<p class="card-desc">${escapeHtml(lec.description)}</p>` : ''}
         <div class="card-meta">
-          ${lec.lecturer ? `<span>👨‍⚕️ ${escapeHtml(lec.lecturer)}</span>` : ''}
-          <span>📄 ${formatSize(lec.file_size)}</span>
-          <span>👁 ${lec.views} ${t('views')}</span>
-          <span>⬇ ${lec.downloads} ${t('downloads')}</span>
+          ${
+            lec.lecturer
+              ? `<span class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>${escapeHtml(lec.lecturer)}</span>`
+              : ''
+          }
+          <span class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>${formatSize(lec.file_size)}</span>
+          <span class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>${lec.views} ${t('views')}</span>
+          <span class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>${lec.downloads} ${t('downloads')}</span>
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm" data-view-pdf="${lec.id}">${t('btnView')}</button>
@@ -396,8 +404,8 @@
         <h3 class="card-title">${escapeHtml(q.title)}</h3>
         ${q.description ? `<p class="card-desc">${escapeHtml(q.description)}</p>` : ''}
         <div class="card-meta">
-          <span>❓ ${q.question_count} ${t('questionsLabel')}</span>
-          <span>📝 ${q.attempt_count} ${t('attemptsLabel')}</span>
+          <span class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>${q.question_count} ${t('questionsLabel')}</span>
+          <span class="meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>${q.attempt_count} ${t('attemptsLabel')}</span>
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm" data-start-quiz="${q.id}">${t('btnStartQuiz')}</button>
@@ -788,20 +796,52 @@
     const file = $('upFile').files[0];
     if (!file) return showToast('Please select a PDF file', true);
 
-    const fd = new FormData();
-    fd.append('title', $('upTitle').value);
-    fd.append('stage', $('upStage').value);
-    fd.append('semester', $('upSemester').value);
-    fd.append('subject_id', $('upSubject').value);
-    fd.append('category', $('upCategory').value);
-    fd.append('lecturer', $('upLecturer').value);
-    fd.append('description', $('upDesc').value);
-    fd.append('pdf', file);
-
     const btn = $('uploadSubmitBtn');
     btn.disabled = true;
     try {
-      await api('/api/lectures', { method: 'POST', body: fd });
+      const uploadMeta = await api('/api/lectures/upload-url', {
+        method: 'POST',
+        body: JSON.stringify({ originalName: file.name }),
+      });
+
+      if (uploadMeta.mode === 'supabase') {
+        const putRes = await fetch(uploadMeta.signedUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/pdf' },
+          body: file,
+        });
+        if (!putRes.ok) {
+          throw new Error('Failed to upload PDF to storage');
+        }
+        await api('/api/lectures', {
+          method: 'POST',
+          body: JSON.stringify({
+            title: $('upTitle').value,
+            stage: $('upStage').value,
+            semester: $('upSemester').value,
+            subject_id: $('upSubject').value,
+            category: $('upCategory').value,
+            lecturer: $('upLecturer').value,
+            description: $('upDesc').value,
+            file_name: uploadMeta.fileName,
+            original_name: file.name,
+            file_size: file.size,
+            file_url: uploadMeta.publicUrl,
+          }),
+        });
+      } else {
+        const fd = new FormData();
+        fd.append('title', $('upTitle').value);
+        fd.append('stage', $('upStage').value);
+        fd.append('semester', $('upSemester').value);
+        fd.append('subject_id', $('upSubject').value);
+        fd.append('category', $('upCategory').value);
+        fd.append('lecturer', $('upLecturer').value);
+        fd.append('description', $('upDesc').value);
+        fd.append('pdf', file);
+        await api('/api/lectures', { method: 'POST', body: fd });
+      }
+
       $('uploadForm').reset();
       $('fileDropText').textContent = t('choosePdf');
       populateUploadSubjects();
@@ -823,7 +863,6 @@
         method: 'POST',
         body: JSON.stringify({
           name_en: $('subEn').value,
-          name_ku: $('subKu').value,
           code: $('subCode').value,
           stage: Number($('subStage').value),
           semester: Number($('subSem').value),
