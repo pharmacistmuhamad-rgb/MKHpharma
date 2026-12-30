@@ -43,6 +43,23 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
 
 const app = express();
+
+// Restore original /api/... path when invoked via Vercel rewrite (?__path=...)
+app.use((req, _res, next) => {
+  try {
+    const urlObj = new URL(req.url, 'http://localhost');
+    const rewrittenPath = urlObj.searchParams.get('__path');
+    if (rewrittenPath !== null) {
+      urlObj.searchParams.delete('__path');
+      const qs = urlObj.searchParams.toString();
+      req.url = `/api/${rewrittenPath.replace(/^\/+/, '')}${qs ? `?${qs}` : ''}`;
+    }
+  } catch {
+    // keep original req.url
+  }
+  next();
+});
+
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
