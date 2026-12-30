@@ -463,7 +463,7 @@ export async function listLectures({ stage, semester, subject_id, category, sear
   const sb = await getSupabase();
   let query = sb
     .from('lectures')
-    .select('*, subjects(name_en, name_ku, code), users(name)')
+    .select('*, subjects(name_en, name_ku, code), uploader:users!uploaded_by(name)')
     .order('created_at', { ascending: false })
     .order('id', { ascending: false });
 
@@ -484,10 +484,10 @@ export async function listLectures({ stage, semester, subject_id, category, sear
     subject_name_en: r.subjects?.name_en || '',
     subject_name_ku: r.subjects?.name_ku || '',
     subject_code: r.subjects?.code || '',
-    uploader_name: r.users?.name || '',
+    uploader_name: r.uploader?.name || '',
     is_bookmarked: bmSet.has(r.id) ? 1 : 0,
     subjects: undefined,
-    users: undefined,
+    uploader: undefined,
   }));
 
   if (bookmarked === 'true') {
